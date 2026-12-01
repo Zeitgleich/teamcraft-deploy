@@ -1,0 +1,79 @@
+- name: Bot token is set
+  ansible.builtin.assert:
+    that:
+      - teamcraft_recorder_secrets.recorder_bot_token | length > 0
+      - teamcraft_recorder_health_max_age_secs | int >= 30
+      - teamcraft_recorder_language in ['de', 'en']
+    fail_msg: >-
+      teamcraft_recorder_enabled needs the recorder bot's token as recorder_bot_token in the sops file
+      (an admin creates the bot in the admin console, Integrations; it is shown once),
+      teamcraft_recorder_health_max_age_secs must be at least 30 and teamcraft_recorder_language
+      "de" or "en" (docs/components/teamcraft-recorder.md).
+    quiet: true
+
+# A podman secret like the bridge's (mounted for the container's user only), so all of the recorder's
+# files stay out of the home directory. Rendered here: a lookup inside the base role would search that
+# role's templates.
+- name: Configuration
+  ansible.builtin.set_fact:
+    teamcraft_recorder_config: "{{ lookup('ansible.builtin.template', 'teamcraft-recorder.toml.j2') }}"
+  no_log: true
+
+- name: Service user
+  ansible.builtin.include_role:
+    name: base
+    tasks_from: service_user
+  vars:
+    base_service:
+      name: teamcraft-recorder
+      user: tc-recorder
+      pulls_teamcraft_images: true
+      secrets: >-
+        {{ teamcraft_recorder_secrets | dict2items | selectattr('value') | items2dict
+           | combine({'recorder_config': teamcraft_recorder_config}) }}
+
+# The volumes exist before the unit starts, so their directories can be closed to everybody else (0700, no
+# owner given: the unit's :U hands them to the container's user, root changes only the mode).
+- name: Volumes
+  ansible.builtin.shell: |
+    set -o pipefail
+    podman volume inspect {{ item }} >/dev/null 2>&1 || podman volume create {{ item }} >/dev/null
+    podman volume inspect {{ item }} --format '{% raw %}{{ .Mountpoint }}{% endraw %}'
+  args:
+    executable: /bin/bash
+  environment: "{{ base_service_env }}"
+  become: true
+  become_user: tc-recorder
+  loop: "{{ teamcraft_recorder_volumes }}"
+  register: teamcraft_recorder_volume_paths
+  changed_when: false
+
+- name: Volume directories are private
+  ansible.builtin.file:
+    path: "{{ item.stdout }}"
+    state: directory
+    mode: "0700"
+  loop: "{{ teamcraft_recorder_volume_paths.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+
+- name: Quadlet unit
+  ansible.builtin.template:
+    src: teamcraft-recorder.container.j2
+    dest: /home/tc-recorder/.config/containers/systemd/teamcraft-recorder.container
+    owner: tc-recorder
+    group: tc-recorder
+    mode: "0644"
+  register: teamcraft_recorder_unit
+
+- name: Restart on change
+  ansible.builtin.include_role:
+    name: base
+    tasks_from: service_changed
+  vars:
+    base_service_name: teamcraft-recorder
+    base_service_changed: "{{ teamcraft_recorder_unit.changed or base_service_secrets_changed }}"
+
+- name: Backup of the database
+  ansible.builtin.include_tasks: backup.yml
+  when: teamcraft_recorder_backup_enabled | bool

@@ -21,6 +21,8 @@
     # Optional, off by default: AI transcript and summary of calls through OpenRouter
     # (docs/components/teamcraft-notetaker.md).
     - role: teamcraft_notetaker
+    # Optional, off by default: records the calls of its conversations (docs/components/teamcraft-recorder.md).
+    - role: teamcraft_recorder
     - role: calcraft
     # Optional, off by default: error tracking for the apps' crash reports (docs/components/glitchtip.md).
     - role: glitchtip

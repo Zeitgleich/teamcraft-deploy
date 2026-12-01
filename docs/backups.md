@@ -4,6 +4,7 @@
 |---------------------------------|-----------------------------------------------------------------------------------------------|
 | Databases (TeamCraft, Keycloak) | dumped nightly by `tc-db` to `/srv/teamcraft/backups/postgres`, kept `backups_keep_days` (14) |
 | Attachments (bundled Garage)    | ciphertext only; copy them off-site (below)                                                   |
+| Recorder bot's database         | copied nightly by `tc-recorder` to `/srv/teamcraft/backups/recorder` when the recorder is on (docs/components/teamcraft-recorder.md) |
 | Secrets                         | `/srv/teamcraft/secrets` (or your sops file)                                                  |
 | Caddy certificates              | not needed; reissued automatically                                                            |
 

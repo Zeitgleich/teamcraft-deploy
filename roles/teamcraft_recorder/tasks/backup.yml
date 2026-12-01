@@ -1,0 +1,45 @@
+- name: Backup directory
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner }}"
+    group: "{{ item.owner }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - {path: "{{ teamcraft_backup_dir }}", owner: root, mode: "0755"}
+    - {path: "{{ teamcraft_backup_dir }}/recorder", owner: tc-recorder, mode: "0700"}
+
+- name: Backup script
+  ansible.builtin.template:
+    src: backup-recorder.sh.j2
+    dest: /home/tc-recorder/config/backup-recorder.sh
+    owner: tc-recorder
+    group: tc-recorder
+    mode: "0750"
+
+# The backups role's units, with this role's command.
+- name: Backup service and timer
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "/home/tc-recorder/.config/systemd/user/{{ item.dest }}"
+    owner: tc-recorder
+    group: tc-recorder
+    mode: "0644"
+  loop:
+    - {src: "{{ role_path }}/../backups/templates/backup.service.j2", dest: teamcraft-backup-recorder.service}
+    - {src: "{{ role_path }}/../backups/templates/backup.timer.j2", dest: teamcraft-backup-recorder.timer}
+  vars:
+    backups_unit_description: "TeamCraft: copy the recorder bot's database"
+    backups_unit_command: /home/tc-recorder/config/backup-recorder.sh
+    backups_unit_schedule: "{{ backups_schedule | default('*-*-* 03:15:00') }}"
+
+- name: Backup timer enabled
+  ansible.builtin.systemd_service:
+    name: teamcraft-backup-recorder.timer
+    state: started
+    enabled: true
+    daemon_reload: true
+    scope: user
+  become: true
+  become_user: tc-recorder
+  environment: "{{ base_service_env }}"

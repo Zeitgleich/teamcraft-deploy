@@ -1,0 +1,52 @@
+# Managed by Ansible (teamcraft-deploy, role teamcraft_recorder). Runs rootless as tc-recorder.
+[Unit]
+Description=TeamCraft recorder bot (records the calls of its conversations and posts the recordings, encrypted)
+
+[Container]
+Image={{ teamcraft_recorder_image }}
+Pull=missing
+ContainerName=teamcraft-recorder
+# Host network inside tc-recorder's user namespace, like the bridge: it reaches the server and the SFU
+# (QUIC/UDP) under their public names. It listens on no port.
+Network=host
+# Three volumes, handed to the container's user (:U), readable by that user only (0700, set by the role):
+# the bot's keys and conversations (SQLCipher, encrypted with recorder_store_key) with the liveness file of
+# the health check; the sealed takes of calls being recorded (about 14 MB an hour each, unreadable without
+# the key the process holds); and the decrypted copies waiting for their upload (deleted once uploaded).
+Volume=teamcraft-recorder-data:/var/lib/teamcraft-recorder:U
+Volume=teamcraft-recorder-recordings:/var/lib/teamcraft-recorder/recordings:U
+Volume=teamcraft-recorder-uploads:/var/lib/teamcraft-recorder/uploads:U
+Secret=recorder_config,type=mount,target=/run/secrets/teamcraft-recorder.toml,uid=65532,gid=65532,mode=0400
+Environment=TEAMCRAFT_RECORDER_CONFIG=/run/secrets/teamcraft-recorder.toml
+Environment=RUST_LOG={{ teamcraft_recorder_log_filter }}
+Environment=NO_COLOR=1
+Secret=recorder_bot_token,type=env,target=TEAMCRAFT_RECORDER_SERVER__BOT_TOKEN
+Secret=recorder_store_key,type=env,target=TEAMCRAFT_RECORDER_STORE__KEY
+Secret=recorder_passphrase,type=env,target=TEAMCRAFT_RECORDER_IDENTITY__PASSPHRASE
+User=65532
+Group=65532
+DropCapability=ALL
+NoNewPrivileges=true
+ReadOnly=true
+RunInit=yes
+# Exec form (JSON): the distroless image has no shell for the string form. It reads the liveness file
+# the bot rewrites every 10 seconds (no port to probe).
+HealthCmd=["/usr/local/bin/teamcraft-recorder", "healthcheck"]
+HealthInterval=30s
+HealthTimeout=5s
+HealthStartPeriod=60s
+HealthRetries=3
+# --stop-timeout: calls in progress get shutdown_drain_secs to finish their takes and queue them at a stop
+# or restart.
+PodmanArgs=--memory={{ teamcraft_recorder_memory }} --stop-timeout={{ teamcraft_recorder_shutdown_drain_secs | int + 15 }}
+LogDriver=journald
+
+[Service]
+Restart=always
+RestartSec=5s
+TimeoutStartSec=300
+# Longer than the container's stop timeout above.
+TimeoutStopSec={{ teamcraft_recorder_shutdown_drain_secs | int + 30 }}
+
+[Install]
+WantedBy=default.target

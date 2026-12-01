@@ -1,0 +1,32 @@
+# Managed by Ansible (teamcraft-deploy, role teamcraft_recorder). Options:
+# crates/teamcraft-recorder/teamcraft-recorder.example.toml in the TeamCraft repository. The bot token,
+# the database key and the passphrase come from the environment (podman secrets). Whether the bot may
+# record and the longest recording are the signed policy (Administration -> Security -> Call recording).
+
+[server]
+url = {{ teamcraft_recorder_server_url | to_json }}
+
+[store]
+path = "/var/lib/teamcraft-recorder/recorder.db"
+
+[identity]
+device_name = {{ teamcraft_recorder_device_name | to_json }}
+
+# Volumes of their own (the unit mounts them), so a full recordings disk doesn't touch the database.
+[recordings]
+folder = "/var/lib/teamcraft-recorder/recordings"
+staging = "/var/lib/teamcraft-recorder/uploads"
+min_free_mib = {{ teamcraft_recorder_min_free_mib | int }}
+language = {{ teamcraft_recorder_language | to_json }}
+
+[limits]
+alone_timeout_secs = {{ teamcraft_recorder_alone_timeout_secs | int }}
+join_timeout_secs = {{ teamcraft_recorder_join_timeout_secs | int }}
+unconfirmed_notice_secs = {{ teamcraft_recorder_unconfirmed_notice_secs | int }}
+consent_wait_secs = {{ teamcraft_recorder_consent_wait_secs | int }}
+shutdown_drain_secs = {{ teamcraft_recorder_shutdown_drain_secs | int }}
+
+# The liveness file the container health check reads, in the data volume.
+[health]
+file = "/var/lib/teamcraft-recorder/recorder.alive"
+max_age_secs = {{ teamcraft_recorder_health_max_age_secs | int }}
