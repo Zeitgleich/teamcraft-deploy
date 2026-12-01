@@ -70,6 +70,10 @@ base_generated_secrets:
   # optional OpenRouter key (notetaker_openrouter_api_key) can't be generated: they go in the sops file.
   - {name: notetaker_store_key, kind: base64url32}
   - {name: notetaker_passphrase, kind: hex}
+  # The recorder bot (teamcraft_recorder_enabled), likewise. Its bot token (recorder_bot_token) can't be
+  # generated: it goes in the sops file.
+  - {name: recorder_store_key, kind: base64url32}
+  - {name: recorder_passphrase, kind: hex}
   # GlitchTip (glitchtip_enabled): Django's secret key, its database and Valkey passwords, and the
   # password of the superuser the playbook creates. Its mail URL (glitchtip_email_url) and S3 keys
   # (glitchtip_s3_access_key, glitchtip_s3_secret_key) can't be generated: they go in the sops file.

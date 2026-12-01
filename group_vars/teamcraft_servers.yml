@@ -150,6 +150,7 @@ teamcraft_services:
   - {name: teamcraft-sfu, user: tc-sfu, enabled: "{{ teamcraft_sfu_enabled }}"}
   - {name: teamcraft-bridge, user: tc-bridge, enabled: "{{ teamcraft_bridge_enabled }}"}
   - {name: teamcraft-notetaker, user: tc-notetaker, enabled: "{{ teamcraft_notetaker_enabled }}"}
+  - {name: teamcraft-recorder, user: tc-recorder, enabled: "{{ teamcraft_recorder_enabled }}"}
   - {name: calcraft, user: tc-calcraft, enabled: "{{ calcraft_enabled }}"}
   - {name: glitchtip-valkey, user: tc-glitchtip, enabled: "{{ glitchtip_enabled }}"}
   - {name: glitchtip-web, user: tc-glitchtip, enabled: "{{ glitchtip_enabled }}"}

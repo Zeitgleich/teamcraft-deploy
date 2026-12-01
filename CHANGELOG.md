@@ -8,6 +8,15 @@ Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Optional role `teamcraft_recorder` (`teamcraft_recorder_enabled`, off by default): the recorder bot
+  (`ghcr.io/zeitgleich/teamcraft-recorder`, TeamCraft#2273), a call participant that records the calls of
+  its conversations and posts each recording, encrypted, into the call's conversation (TeamCraft#2453).
+  Rootless as `tc-recorder`, no port, liveness-file health check, memory limit `teamcraft_recorder_memory`;
+  its image follows `teamcraft_version`. Three volumes (database, `recordings`, `uploads`), private to the
+  bot. The bot token (`recorder_bot_token`, from the admin console) goes in the sops file; the database key
+  and recovery passphrase are generated. The database is copied nightly with the other backups
+  (`/srv/teamcraft/backups/recorder`). It holds the keys of every call it records: read
+  docs/components/teamcraft-recorder.md before turning it on.
 - The SFU's second UDP port, **udp/3479** (`teamcraft_ports.sfu_reflect`, `TEAMCRAFT_SFU_REFLECT_BIND`):
   it only answers reflections, which tell a call's devices whether a hard NAT is in the way, so 1:1
   calls go direct through those too (TeamCraft#127). The managed firewall opens it; with your own

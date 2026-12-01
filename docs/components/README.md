@@ -8,6 +8,7 @@
 | [teamcraft-sfu.md](teamcraft-sfu.md)             | `teamcraft_sfu`         | on                                           |
 | [teamcraft-bridge.md](teamcraft-bridge.md)       | `teamcraft_bridge`      | off, webhooks and logs                       |
 | [teamcraft-notetaker.md](teamcraft-notetaker.md) | `teamcraft_notetaker`   | off, AI transcript and summary of calls      |
+| [teamcraft-recorder.md](teamcraft-recorder.md)   | `teamcraft_recorder`    | off, records calls into the conversation     |
 | [keycloak.md](keycloak.md)                       | `keycloak`              | on, or an external OIDC provider             |
 | [dex.md](dex.md)                                 | `dex`                   | off, small provider with a fixed user list   |
 | [garage.md](garage.md)                           | `garage`                | on, or external S3                           |

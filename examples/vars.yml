@@ -39,6 +39,13 @@ teamcraft_admin_email: admin@example.com
 # is entered in Administration -> Notetaker, or kept here as notetaker_openrouter_api_key in sops.
 # teamcraft_notetaker_enabled: true
 
+# The recorder bot: records the calls of the conversations it is a member of and posts each recording,
+# encrypted, into the call's conversation. It holds the keys of every call it records: run it only on a
+# host you trust like the people's devices (docs/components/teamcraft-recorder.md). Needs
+# recorder_bot_token in the sops file (below); the policy that names it is Administration -> Security ->
+# Call recording.
+# teamcraft_recorder_enabled: true
+
 # Error tracking for the apps' crash reports: GlitchTip at glitchtip.<domain> (A + AAAA record), with
 # registration closed and a superuser for teamcraft_admin_email. Then paste a project's DSN into the
 # TeamCraft admin console (docs/components/glitchtip.md):

@@ -1,0 +1,12 @@
+#!/bin/sh
+# Managed by Ansible (teamcraft-deploy, role teamcraft_recorder). Runs as tc-recorder: copies the data volume
+# (the bot's database, still encrypted with recorder_store_key, and the liveness file) to
+# {{ teamcraft_backup_dir }}/recorder, then removes copies older than {{ backups_keep_days | default(14) }} days. Not the
+# recordings and uploads volumes. Restore: docs/components/teamcraft-recorder.md.
+set -eu
+umask 077
+dir="{{ teamcraft_backup_dir }}/recorder"
+stamp="$(date -u +%Y-%m-%dT%H%M%SZ)"
+podman volume export teamcraft-recorder-data --output "$dir/recorder-$stamp.tar.partial"
+mv "$dir/recorder-$stamp.tar.partial" "$dir/recorder-$stamp.tar"
+find "$dir" -name 'recorder-*.tar' -mtime +{{ backups_keep_days | default(14) }} -delete

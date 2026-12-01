@@ -39,6 +39,7 @@ just self-check
 | [TeamCraft SFU](docs/components/teamcraft-sfu.md)         | on                    | `tc-sfu`       | `teamcraft_sfu_enabled`       |
 | [Integration bridge](docs/components/teamcraft-bridge.md) | off                   | `tc-bridge`    | `teamcraft_bridge_enabled`    |
 | [Notetaker](docs/components/teamcraft-notetaker.md)       | off                   | `tc-notetaker` | `teamcraft_notetaker_enabled` |
+| [Recorder bot](docs/components/teamcraft-recorder.md)     | off                   | `tc-recorder`  | `teamcraft_recorder_enabled`  |
 | [Keycloak](docs/components/keycloak.md)                   | on (or external OIDC) | `tc-keycloak`  | `keycloak_enabled`            |
 | [Dex](docs/components/dex.md) (instead of Keycloak)       | off                   | `tc-dex`       | `dex_enabled`                 |
 | [Garage](docs/components/garage.md)                       | on (or external S3)   | `tc-garage`    | `garage_enabled`              |

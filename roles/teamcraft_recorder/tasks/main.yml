@@ -1,0 +1,15 @@
+- name: Install
+  ansible.builtin.include_tasks:
+    file: install.yml
+    apply:
+      tags: [setup-all, install-all, setup-teamcraft-recorder, install-teamcraft-recorder]
+  when: teamcraft_recorder_enabled
+  tags: [setup-all, install-all, setup-teamcraft-recorder, install-teamcraft-recorder]
+
+- name: Uninstall
+  ansible.builtin.include_tasks:
+    file: uninstall.yml
+    apply:
+      tags: [setup-all, setup-teamcraft-recorder]
+  when: not teamcraft_recorder_enabled
+  tags: [setup-all, setup-teamcraft-recorder]

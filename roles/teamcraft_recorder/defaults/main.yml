@@ -1,0 +1,56 @@
+# The recorder bot (a call participant that records the calls of the conversations it is a member of and
+# posts each recording, encrypted, into the call's conversation), rootless as tc-recorder. It listens on no
+# port: it connects out to the server and the SFU (QUIC/UDP) (docs/components/teamcraft-recorder.md,
+# docs/admin.md §3.13 and docs/operations.md "Recorder bot" of the TeamCraft repository). Off by default: it
+# holds the keys of every call it records, and it needs a bot an admin creates in the console, whose token
+# goes into the sops file as recorder_bot_token.
+teamcraft_recorder_enabled: false
+teamcraft_recorder_image: "{{ teamcraft_image_registry }}/teamcraft-recorder:{{ teamcraft_version }}"
+teamcraft_recorder_memory: 1g
+teamcraft_recorder_log_filter: info
+
+# The server the bot signs in to, through the proxy like any client.
+teamcraft_recorder_server_url: "https://{{ teamcraft_domain }}"
+# The bot's device name, shown in the conversations' member and device lists.
+teamcraft_recorder_device_name: "{{ teamcraft_domain }} recorder"
+
+# Whether it may record at all, and the longest recording, are the owner-signed workspace policy
+# (Administration -> Security -> Call recording), not set here. The bot records only while the policy
+# names its account.
+
+# [recordings]: a take doesn't start with less free space than this on the recordings' disk (MiB); the
+# language of what the bot posts ("de" or "en").
+teamcraft_recorder_min_free_mib: 1024
+teamcraft_recorder_language: en
+
+# [limits]: it leaves a call where nobody else has been for alone_timeout_secs and posts what it has; gives
+# up joining a call whose keys it hasn't got after join_timeout_secs; stops recording when the server
+# hasn't confirmed its recording notice for unconfirmed_notice_secs; waits consent_wait_secs for everybody's
+# answer where the policy asks for consent. Calls in progress get shutdown_drain_secs at a restart.
+teamcraft_recorder_alone_timeout_secs: 60
+teamcraft_recorder_join_timeout_secs: 60
+teamcraft_recorder_unconfirmed_notice_secs: 30
+teamcraft_recorder_consent_wait_secs: 120
+teamcraft_recorder_shutdown_drain_secs: 30
+
+# [health]: `teamcraft-recorder healthcheck` fails when the bot's liveness file is older than this (at
+# least 30; the bot rewrites it every 10 seconds).
+teamcraft_recorder_health_max_age_secs: 120
+
+# The database is copied nightly (with backups_enabled; schedule and retention are the backups role's) to
+# <teamcraft_backup_dir>/recorder, readable by tc-recorder only. Not the recordings: they are sealed takes
+# of calls in progress and the copies waiting for their upload.
+teamcraft_recorder_backup_enabled: "{{ backups_enabled | default(true) }}"
+
+# Podman secrets of the recorder. The bot token can't be generated; the database key and the recovery
+# passphrase are (base role).
+teamcraft_recorder_secrets:
+  recorder_bot_token: "{{ base_secrets.recorder_bot_token | default('') }}"
+  recorder_store_key: "{{ base_secrets.recorder_store_key }}"
+  recorder_passphrase: "{{ base_secrets.recorder_passphrase }}"
+
+# Named volumes of the recorder (the unit mounts them; recordings and uploads hold call audio).
+teamcraft_recorder_volumes:
+  - teamcraft-recorder-data
+  - teamcraft-recorder-recordings
+  - teamcraft-recorder-uploads
